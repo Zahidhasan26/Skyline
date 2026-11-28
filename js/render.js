@@ -402,7 +402,7 @@ export class Renderer {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     // Portrait phones need the camera further back to see enough width.
-    this.camDistance = Math.max(0.85, 0.72 / Math.min(1, this.camera.aspect * 1.15));
+    this.camDistance = Math.max(1.05, 0.72 / Math.min(1, this.camera.aspect * 1.15));
   }
 
   blobShadow(r) {
@@ -491,7 +491,7 @@ export class Renderer {
           const u0 = uOff / FACADE_TILES, u1 = (uOff + 1) / FACADE_TILES;
           quad(side, o, f.u, [0, h - nh, 0], f.n, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], tint);
         }
-        quad(roof, [x, h, y + 1], [1, 0, 0], [0, 0, -1], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], roofCol.clone().multiplyScalar(0.85 + rng() * 0.3));
+        quad(roof, [x, h, y + 1], [1, 0, 0], [0, 0, -1], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], roofCol.clone().lerp(tint, 0.45).multiplyScalar(0.8 + rng() * 0.3));
         roofTops.push({ x, y, h });
       }
     }
@@ -588,8 +588,16 @@ export class Renderer {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 0.14), metal); bar.position.set(gx, 1.6, gz);
       const line = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.06), glow); line.position.set(gx, 0.02, gz);
       const light = new THREE.PointLight(PALETTE.gate, 4, 5, 1.5); light.position.set(gx, 1.2, gz);
+      const barrier = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.5),
+        new THREE.MeshBasicMaterial({ color: PALETTE.gate, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      barrier.position.set(gx, 0.78, gz);
+      const stripL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.5, 0.16), glow); stripL.position.set(gx - 0.45, 0.8, gz);
+      const stripR = stripL.clone(); stripR.position.x = gx + 0.45;
+      const halo = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 40), new THREE.MeshBasicMaterial({ color: PALETTE.gate, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+      halo.rotation.x = -Math.PI / 2; halo.position.set(gx, 0.03, gz);
       for (const m of [pL, pR, bar]) m.castShadow = true;
-      level.add(pL, pR, bar, line, light);
+      level.add(pL, pR, bar, line, light, barrier, stripL, stripR, halo);
+      this.gateBarrier = barrier;
       this.gateGlow = glow;
     } else this.gateGlow = null;
 
@@ -882,7 +890,10 @@ export class Renderer {
 
     // --- set pieces ---
     if (this.flareBeam) this.flareBeam.material.opacity = 0.28 + Math.sin(this.time * 3) * 0.08;
-    if (this.gateGlow) this.gateGlow.emissiveIntensity = 1.5 + Math.sin(this.time * 4) * 0.5;
+    if (this.gateGlow) {
+      this.gateGlow.emissiveIntensity = 1.5 + Math.sin(this.time * 4) * 0.5;
+      this.gateBarrier.material.opacity = (0.22 + Math.sin(this.time * 5) * 0.08) * (1 - game.breaches / 3 * 0.6);
+    }
     if (this.beaconMat) this.beaconMat.color.set(Math.sin(this.time * 3) > 0.6 ? '#ff3040' : '#3a0a10');
 
     // Tap marker

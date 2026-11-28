@@ -92,7 +92,7 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
   padding: 20px; background: radial-gradient(ellipse at center, rgba(42, 20, 50, 0.35), rgba(16, 8, 22, 0.78));
   backdrop-filter: blur(2px);
 }
-#menu { background: linear-gradient(180deg, rgba(20, 10, 28, 0.1), rgba(20, 10, 28, 0.75)); backdrop-filter: none; }
+#menu { background: radial-gradient(ellipse 60% 55% at center, rgba(20, 10, 28, 0.78), rgba(20, 10, 28, 0.15)); backdrop-filter: none; }
 .panel {
   width: min(360px, 100%); padding: 26px 22px; border-radius: 20px;
   background: var(--panel); border: 1px solid var(--line);
@@ -101,9 +101,10 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
   max-height: 92vh; overflow-y: auto;
 }
 .panel.wide { width: min(460px, 100%); }
-#menu .panel { background: transparent; border: none; box-shadow: none; }
+#menu .panel { background: transparent; border: none; box-shadow: none; width: min(520px, 100%); }
+#menu .btn { width: min(320px, 100%); align-self: center; }
 .logo {
-  font: 700 clamp(48px, 14vw, 76px) var(--display); letter-spacing: 0.12em; margin: 0;
+  font: 700 clamp(44px, 13vw, 80px) var(--display); letter-spacing: 0.1em; margin: 0; white-space: nowrap;
   background: linear-gradient(180deg, #ffe2c4, #ff9a5c 60%, #e2557a);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 18px rgba(255, 120, 80, 0.45));
