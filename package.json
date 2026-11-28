@@ -1,0 +1,11 @@
+{
+  "name": "skyline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Skyline: a 3D grappling stealth-action browser game built with three.js",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node test/sim.test.js"
+  }
+}
