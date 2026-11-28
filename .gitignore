@@ -1,0 +1,13 @@
+# Private planning docs (kept local)
+ARCHITECTURE.md
+CHANGELOG.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test output
+test/screenshots/
+node_modules/
