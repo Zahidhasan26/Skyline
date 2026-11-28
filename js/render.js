@@ -27,6 +27,7 @@ const PALETTE = {
 const FLOORS_PER_UNIT = 2.5;  // window rows per world unit of height
 const FACADE_TILES = 4;       // facade texture covers 4 tiles wide...
 const FACADE_FLOORS = 8;      // ...and 8 floors tall
+const TRAIL_MAX = 24;         // points in the grapple trail
 
 // ---------- procedural textures ----------
 function canvasTexture(w, h, draw, { repeat = false, srgb = true } = {}) {
@@ -336,16 +337,24 @@ export class Renderer {
     this.scene.add(this.playerShadow);
 
     // Cables + flight trail
-    const cableMat = new THREE.LineBasicMaterial({ color: PALETTE.cable, transparent: true, opacity: 0.95 });
+    // Cables are thin glowing cylinders (1px lines vanish on phone screens).
+    const cableMat = new THREE.MeshBasicMaterial({ color: '#e6fbff' });
+    const cableGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 6, 1, true);
+    cableGeo.translate(0, 0.5, 0);
+    const hookGeo = new THREE.SphereGeometry(0.06, 8, 6);
     this.cables = [0, 1].map(() => {
-      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-      const l = new THREE.Line(g, cableMat);
-      l.frustumCulled = false;
-      this.scene.add(l);
-      return l;
+      const m = new THREE.Mesh(cableGeo, cableMat);
+      m.frustumCulled = false;
+      m.hook = new THREE.Mesh(hookGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+      this.scene.add(m, m.hook);
+      return m;
     });
+    this._up = new THREE.Vector3(0, 1, 0);
+    this._dir = new THREE.Vector3();
     this.trailPts = [];
-    this.trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: PALETTE.blade, transparent: true, opacity: 0.55 }));
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_MAX * 3), 3));
+    this.trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: PALETTE.blade, transparent: true, opacity: 0.55 }));
     this.trail.frustumCulled = false;
     this.scene.add(this.trail);
 
@@ -788,19 +797,26 @@ export class Renderer {
     const f = p.flight;
     for (let i = 0; i < 2; i++) {
       const c = this.cables[i];
-      c.visible = !!f;
+      c.visible = c.hook.visible = !!f;
       if (f) {
         const a = f.anchors[i];
-        const arr = c.geometry.attributes.position.array;
-        arr[0] = p.x + (i ? -0.12 : 0.12); arr[1] = p.z + 0.25; arr[2] = p.y;
-        arr[3] = a.x; arr[4] = a.z; arr[5] = a.y;
-        c.geometry.attributes.position.needsUpdate = true;
+        // Cable shoots out during the first 15% of the flight, then stays taut.
+        const reach = Math.min(1, f.t / 0.15);
+        c.position.set(p.x + (i ? -0.15 : 0.15), p.z + 0.35, p.y);
+        this._dir.set(a.x - c.position.x, a.z - c.position.y, a.y - c.position.z);
+        const len = this._dir.length() * reach;
+        c.quaternion.setFromUnitVectors(this._up, this._dir.normalize());
+        c.scale.set(1, len, 1);
+        c.hook.position.copy(c.position).addScaledVector(this._dir, len);
       }
     }
     // Trail behind the player while flying or surging.
     if (f || p.surge > 0) this.trailPts.push(new THREE.Vector3(p.x, p.z + 0.25, p.y));
-    if (this.trailPts.length > 24 || (!f && p.surge <= 0 && this.trailPts.length)) this.trailPts.shift();
-    this.trail.geometry.setFromPoints(this.trailPts.length > 1 ? this.trailPts : [new THREE.Vector3(), new THREE.Vector3()]);
+    if (this.trailPts.length > TRAIL_MAX || (!f && p.surge <= 0 && this.trailPts.length)) this.trailPts.shift();
+    const tp = this.trail.geometry.attributes.position;
+    this.trailPts.forEach((v, i) => tp.setXYZ(i, v.x, v.y, v.z));
+    tp.needsUpdate = true;
+    this.trail.geometry.setDrawRange(0, this.trailPts.length);
     this.trail.visible = this.trailPts.length > 1;
     // Surge sparks
     if (p.surge > 0 && Math.random() < 0.6) {

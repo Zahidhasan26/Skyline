@@ -230,7 +230,7 @@ click('retry-btn', startRun);
 click('over-menu-btn', toMenu);
 click('recenter-btn', () => tilt.recenter());
 click('save-score-btn', () => {
-  const name = ($('name-input').value.trim() || 'Lineworker').slice(0, 14);
+  const name = ($('name-input').value.trim() || 'Player').slice(0, 14);
   try { localStorage.setItem('skyline.name', name); } catch { /* ignore */ }
   savedEntryDate = Date.now();
   ui.saveScore({ name, score: game.totalScore, level: game.level, kills: game.totalKills, date: savedEntryDate });
@@ -267,4 +267,4 @@ ui.show('menu', { remember: false });
 requestAnimationFrame(frame);
 
 // Exposed for automated tests and debugging in the console.
-window.__skyline = { get game() { return game; }, renderer, input, startRun, go };
+window.__skyline = { get game() { return game; }, get snapshot() { return snapshot; }, renderer, input, ui, startRun, go };
