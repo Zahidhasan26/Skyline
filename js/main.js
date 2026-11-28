@@ -12,7 +12,7 @@ const STEP = 1 / 60;
 // ---------- settings ----------
 const SETTINGS_KEY = 'skyline.settings.v1';
 const settings = Object.assign(
-  { sound: true, tilt: true, quality: matchMedia('(pointer: coarse)').matches && window.devicePixelRatio > 2.5 ? 'low' : 'high' },
+  { sound: true, tilt: true, quality: 'high' },
   (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) ?? {}; } catch { return {}; } })(),
 );
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ } };

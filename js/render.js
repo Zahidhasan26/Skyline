@@ -379,9 +379,12 @@ export class Renderer {
   setQuality(q) {
     this.quality = q;
     const high = q === 'high';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25));
+    // Phones have 3x screens but mobile GPUs; cap the pixel ratio to keep 60 fps.
+    const mobile = matchMedia('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? (mobile ? 1.6 : 2) : 1.1));
     this.renderer.shadowMap.enabled = high;
-    this.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+    const shadowSize = mobile ? 1024 : 2048;
+    this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; }
     this.composer = null;
     if (high) {
