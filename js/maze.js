@@ -77,9 +77,10 @@ export class City {
         if (this.isStreet(x, y)) continue;
         const centre = 1 - Math.hypot(x - c, y - c) / (c * 1.45);
         const edge = x === 0 || y === 0 || x === size - 1 || y === size - 1;
-        let h = 1.1 + rng.next() * 1.4 + Math.max(0, centre) * 2.2;
-        if (rng.next() < 0.08) h += 1.6;           // occasional skyscraper
-        if (edge) h = 2.6 + rng.next() * 1.6;      // tall city wall around the map
+        // Kept lower than the giants (~2.5) so giants loom over the rooftops.
+        let h = 0.9 + rng.next() * 0.9 + Math.max(0, centre) * 1.3;
+        if (rng.next() < 0.07) h += 1.3;           // occasional skyscraper
+        if (edge) h = 2.2 + rng.next() * 1.4;      // tall city wall around the map
         this.heights[this.idx(x, y)] = h;
       }
     }

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a1a35" />
+  <meta name="description" content="Skyline: grapple across an abandoned city and bring down giants from behind." />
+  <title>Skyline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.bundle.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-block">
+        <div class="hud-label" id="hud-level">Level 1</div>
+        <div class="hud-objective" id="hud-objective">Reach the flare</div>
+      </div>
+      <div class="hud-timer" id="hud-timer">2:30</div>
+      <div class="hud-block right">
+        <div class="hud-label">Score</div>
+        <div class="hud-score" id="hud-score">0</div>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="meter">
+        <span class="meter-label">Gas</span>
+        <div class="meter-bar"><div class="meter-fill gas" id="gas-fill"></div></div>
+      </div>
+      <div class="meter">
+        <span class="meter-label" id="surge-label">Surge</span>
+        <div class="meter-bar"><div class="meter-fill surge" id="surge-fill"></div></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="pause-btn" aria-label="Pause">II</button>
+    <div id="objective-arrow" class="hidden"></div>
+    <div id="popups"></div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <!-- Title -->
+  <section id="menu" class="screen">
+    <div class="panel">
+      <h1 class="logo">SKYLINE</h1>
+      <p class="tagline">The city fell to the giants. You still have your lines.</p>
+      <button class="btn primary" id="play-btn">Play</button>
+      <button class="btn" id="how-btn">How to play</button>
+      <button class="btn" id="board-btn">Leaderboard</button>
+      <button class="btn" id="settings-btn">Settings</button>
+      <p class="credit">Built by Zahid Hasan</p>
+    </div>
+  </section>
+
+  <!-- How to play -->
+  <section id="how" class="screen hidden">
+    <div class="panel wide">
+      <h2>How to play</h2>
+      <ul class="how-list">
+        <li><b>Swipe</b> or use <b>arrow keys / WASD</b> to run through the streets.</li>
+        <li><b>Tap</b> or <b>click</b> anywhere to grapple there over the rooftops. Grappling uses gas.</li>
+        <li>Giants die only when you hit the <b>glowing core on their back</b>. Tap a giant to grapple-strike it.</li>
+        <li>Touch a giant from the front, or get caught in its <b>red vision cone</b>, and you're dead. One hit.</li>
+        <li>You can't be caught while airborne.</li>
+        <li>Grab <b>gas canisters</b> to refill. Three kills fill <b>Surge</b>: more speed, free grapples and one frontal kill.</li>
+        <li>Objectives rotate: <b>Extraction</b>, <b>Purge</b>, <b>Hold the gate</b>. It gets harder every level.</li>
+        <li>Tilt your phone (or move your mouse) to look around the skyline.</li>
+      </ul>
+      <button class="btn primary" data-back>Got it</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="screen hidden">
+    <div class="panel">
+      <h2>Settings</h2>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked /> Sound</label>
+      <label class="toggle"><input type="checkbox" id="set-tilt" checked /> Tilt camera (gyroscope)</label>
+      <label class="toggle"><input type="checkbox" id="set-quality" checked /> High graphics (shadows + glow)</label>
+      <button class="btn" id="recenter-btn">Re-center tilt</button>
+      <button class="btn primary" data-back>Done</button>
+    </div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="board" class="screen hidden">
+    <div class="panel wide">
+      <h2>Leaderboard</h2>
+      <ol id="board-list" class="board-list"></ol>
+      <button class="btn primary" data-back>Back</button>
+    </div>
+  </section>
+
+  <!-- Level intro -->
+  <section id="intro" class="screen hidden">
+    <div class="panel intro-panel">
+      <div class="intro-level" id="intro-level">Level 1</div>
+      <h2 id="intro-name">Extraction</h2>
+      <p id="intro-goal">Reach the flare across the city</p>
+      <button class="btn primary" id="intro-go">Go</button>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="screen hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button class="btn primary" id="resume-btn">Resume</button>
+      <button class="btn" id="pause-settings-btn">Settings</button>
+      <button class="btn" id="quit-btn">Quit to menu</button>
+    </div>
+  </section>
+
+  <!-- Level clear -->
+  <section id="clear" class="screen hidden">
+    <div class="panel">
+      <div class="intro-level">Level cleared</div>
+      <h2 id="clear-title">City block secured</h2>
+      <div class="stats" id="clear-stats"></div>
+      <button class="btn primary" id="next-btn">Next level</button>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="over" class="screen hidden">
+    <div class="panel wide">
+      <div class="intro-level" id="over-reason">You were caught</div>
+      <h2>Final score <span id="over-score">0</span></h2>
+      <div class="stats" id="over-stats"></div>
+      <div id="name-entry" class="name-entry">
+        <input id="name-input" maxlength="14" placeholder="Your name" autocomplete="off" />
+        <button class="btn primary small" id="save-score-btn">Save</button>
+      </div>
+      <button class="btn" id="share-btn">Share score card</button>
+      <button class="btn primary" id="retry-btn">Play again</button>
+      <button class="btn" id="over-menu-btn">Menu</button>
+    </div>
+  </section>
+
+  <div id="loading" class="screen"><div class="spinner"></div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

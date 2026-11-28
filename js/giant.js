@@ -23,7 +23,7 @@ export class Giant {
     this.alertTime = 0;     // seconds since last seen the player while chasing
     this.spotted = false;   // can see the player right now
     this.settings = settings;
-    this.scale = 0.92 + rng.next() * 0.25;
+    this.scale = 1.15 + rng.next() * 0.3;
     this.walkPhase = rng.next() * 10;
     this.reachedGate = false;
   }
